@@ -1,0 +1,14 @@
+﻿# Secrets & API keys (NEVER commit these to GitHub)
+.streamlit/secrets.toml
+.env
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+venv/
+
+# Temporary generated audio files
+*.mp3
+*.wav
