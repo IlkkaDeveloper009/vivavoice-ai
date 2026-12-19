@@ -346,7 +346,7 @@ else:
                 unsafe_allow_html=True,
             )
 
-    if not st.session_state.finished:
+        if not st.session_state.finished:
         st.markdown(f'<div class="vv-card"><div class="vv-card-title">Your Response • Question {st.session_state.q_num}</div>', unsafe_allow_html=True)
         tab_mic, tab_txt, tab_file = st.tabs(["🎤 Voice (Microphone)", "⌨️ Text Fallback", "📁 Upload Audio"])
 
@@ -374,7 +374,7 @@ else:
                         res = evaluate_audio(client, raw, "audio/wav", st.session_state.material, mode, persona, st.session_state.history, st.session_state.q_num, total_q, lang)
                         handle_turn_result(client, res)
 
-              with tab_txt:
+        with tab_txt:
             ans_text = st.text_input("Type your answer:", key=f"txt_ans_{st.session_state.q_num}", placeholder="Type your response here...")
             b1, b2 = st.columns([1, 1.2])
             with b1:
@@ -397,14 +397,6 @@ else:
                     ai_student_ans = generate_demo_student_answer(client, st.session_state.material, st.session_state.history, lang)
                     res = evaluate_text(client, ai_student_ans, st.session_state.material, mode, persona, st.session_state.history, st.session_state.q_num, total_q, lang)
                     handle_turn_result(client, res, ai_student_ans)
-
-                if len(ans_text.strip()) < 3:
-                    st.warning("Please write a slightly longer answer.")
-                else:
-                    with st.spinner("Evaluating your answer..."):
-                        client = genai.Client(api_key=api_key)
-                        res = evaluate_text(client, ans_text.strip(), st.session_state.material, mode, persona, st.session_state.history, st.session_state.q_num, total_q, lang)
-                        handle_turn_result(client, res, ans_text.strip())
 
         with tab_file:
             audio_up = st.file_uploader("Upload WAV/MP3/M4A voice recording", type=["wav", "mp3", "m4a", "ogg"], key=f"up_aud_{st.session_state.q_num}")
@@ -443,5 +435,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
 
 
