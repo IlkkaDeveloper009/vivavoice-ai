@@ -222,6 +222,19 @@ def build_report(client, material, mode, history, scores, lang_key: str) -> dict
     res = call_gemini_with_fallback(client, prompt, config=types.GenerateContentConfig(response_mime_type="application/json"))
     return json.loads(res.text)
 
+def generate_demo_student_answer(client, material: str, history: list, lang_key: str) -> str:
+    target_lang = LANGUAGES[lang_key][2]
+    last_question = history[-1]["text"] if history else ""
+    prompt = (
+        f"You are a well-prepared student taking an oral exam.\n"
+        f"Source Material:\n{material[:12000]}\n\n"
+        f"Examiner's Question: \"{last_question}\"\n\n"
+        f"Give a natural, accurate, spoken-style answer (2-3 sentences) strictly in {target_lang}. "
+        f"Return ONLY the answer text without quotes."
+    )
+    return call_gemini_with_fallback(client, prompt).text.strip()
+
+
 defaults = {
     "started": False, "finished": False, "history": [], "scores": [],
     "q_num": 1, "audio": None, "report": None, "last_audio_id": None,
@@ -361,9 +374,30 @@ else:
                         res = evaluate_audio(client, raw, "audio/wav", st.session_state.material, mode, persona, st.session_state.history, st.session_state.q_num, total_q, lang)
                         handle_turn_result(client, res)
 
-        with tab_txt:
+              with tab_txt:
             ans_text = st.text_input("Type your answer:", key=f"txt_ans_{st.session_state.q_num}", placeholder="Type your response here...")
-            if st.button("Submit Answer →", type="primary", key=f"btn_txt_{st.session_state.q_num}"):
+            b1, b2 = st.columns([1, 1.2])
+            with b1:
+                submit_manual = st.button("Submit Answer →", type="primary", key=f"btn_txt_{st.session_state.q_num}", use_container_width=True)
+            with b2:
+                submit_auto = st.button("✨ Auto-Answer (AI Demo)", type="secondary", key=f"btn_auto_{st.session_state.q_num}", use_container_width=True)
+
+            if submit_manual:
+                if len(ans_text.strip()) < 3:
+                    st.warning("Please write a slightly longer answer.")
+                else:
+                    with st.spinner("Evaluating your answer..."):
+                        client = genai.Client(api_key=api_key)
+                        res = evaluate_text(client, ans_text.strip(), st.session_state.material, mode, persona, st.session_state.history, st.session_state.q_num, total_q, lang)
+                        handle_turn_result(client, res, ans_text.strip())
+
+            if submit_auto:
+                with st.spinner("Simulating student answer & evaluating..."):
+                    client = genai.Client(api_key=api_key)
+                    ai_student_ans = generate_demo_student_answer(client, st.session_state.material, st.session_state.history, lang)
+                    res = evaluate_text(client, ai_student_ans, st.session_state.material, mode, persona, st.session_state.history, st.session_state.q_num, total_q, lang)
+                    handle_turn_result(client, res, ai_student_ans)
+
                 if len(ans_text.strip()) < 3:
                     st.warning("Please write a slightly longer answer.")
                 else:
