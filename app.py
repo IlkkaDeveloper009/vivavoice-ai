@@ -50,7 +50,6 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 PREFERRED_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-4-hydrogen"]
 
-# Format: (list_of_3_edge_voices, gtts_lang_code, prompt_language_name)
 LANGUAGES = {
     "English": (["en-US-AndrewNeural", "en-US-AriaNeural", "en-GB-RyanNeural"], "en", "English"),
     "中文 (Chinese)": (["zh-TW-YunJheNeural", "zh-TW-HsiaoChenNeural", "zh-CN-YunxiNeural"], "zh-TW", "Traditional Chinese"),
@@ -76,7 +75,6 @@ SAMPLE_TEXT = (
     "After moving to Real Madrid and later Juventus, Al-Nassr, and continuing with the Portugal national team, he gradually transformed into a clinical penalty-box striker. "
     "By reducing unnecessary lateral runs and focusing on off-the-ball movement, spatial awareness, and aerial ability, he conserved energy while maximizing goal output."
 )
-
 def get_working_models(client: genai.Client) -> list:
     if "cached_models" in st.session_state and st.session_state.cached_models:
         return st.session_state.cached_models
@@ -137,7 +135,6 @@ async def _edge_tts_try(text: str, voices: list):
 
 def text_to_speech(text: str, lang_key: str):
     voices, gtts_code, _ = LANGUAGES[lang_key]
-    # Reserve 1: 3 Edge-TTS voices
     try:
         audio_data = asyncio.run(_edge_tts_try(text, voices))
         if audio_data:
@@ -145,7 +142,6 @@ def text_to_speech(text: str, lang_key: str):
     except Exception:
         pass
 
-    # Reserve 2: gTTS fallback
     if HAS_GTTS:
         try:
             buf = io.BytesIO()
@@ -156,7 +152,6 @@ def text_to_speech(text: str, lang_key: str):
         except Exception:
             pass
 
-    # Reserve 3: Silent graceful fallback (no crash)
     return None
 
 def extract_pdf(file) -> str:
@@ -228,13 +223,11 @@ def generate_demo_student_answer(client, material: str, history: list, lang_key:
     prompt = (
         f"You are a well-prepared student taking an oral exam.\n"
         f"Source Material:\n{material[:12000]}\n\n"
-        f"Examiner's Question: \"{last_question}\"\n\n"
+        f'Examiner Question: "{last_question}"\n\n'
         f"Give a natural, accurate, spoken-style answer (2-3 sentences) strictly in {target_lang}. "
         f"Return ONLY the answer text without quotes."
     )
     return call_gemini_with_fallback(client, prompt).text.strip()
-
-
 defaults = {
     "started": False, "finished": False, "history": [], "scores": [],
     "q_num": 1, "audio": None, "report": None, "last_audio_id": None,
@@ -326,7 +319,6 @@ if not st.session_state.started:
                 st.session_state.audio = text_to_speech(q1, lang)
                 st.session_state.started = True
                 st.rerun()
-
 else:
     prog = 1.0 if st.session_state.finished else (st.session_state.q_num - 1) / total_q
     st.progress(prog)
@@ -346,7 +338,7 @@ else:
                 unsafe_allow_html=True,
             )
 
-        if not st.session_state.finished:
+    if not st.session_state.finished:
         st.markdown(f'<div class="vv-card"><div class="vv-card-title">Your Response • Question {st.session_state.q_num}</div>', unsafe_allow_html=True)
         tab_mic, tab_txt, tab_file = st.tabs(["🎤 Voice (Microphone)", "⌨️ Text Fallback", "📁 Upload Audio"])
 
@@ -435,6 +427,7 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
 
 
 
