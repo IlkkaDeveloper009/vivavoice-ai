@@ -324,8 +324,8 @@ else:
     st.progress(prog)
 
     if st.session_state.audio:
-        st.audio(st.session_state.audio, format="audio/mp3", autoplay=True)
-        st.session_state.audio = None
+     st.audio(st.session_state.audio, format="audio/mp3", autoplay=True)
+
 
     for m in st.session_state.history:
         if m["role"] == "examiner":
